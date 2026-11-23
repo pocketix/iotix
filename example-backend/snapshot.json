@@ -45,6 +45,32 @@
       "id": 3,
       "name": "Kitchen",
       "devices": []
+    },
+    {
+      "id": 4,
+      "name": "Retention Basin",
+      "devices": [
+        {
+          "deviceUid": "21",
+          "deviceName": "Water Level",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Dragino LDDS75 distance sensor above the tank; the fill level is computed from the tank's dimensions"
+        },
+        {
+          "deviceUid": "22",
+          "deviceName": "LT22222",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Dragino LT-22222-L controller; relay 1 switches the pump"
+        }
+      ]
     }
   ],
   "groupsById": {
@@ -245,6 +271,94 @@
       "id": 3,
       "name": "Kitchen",
       "devices": []
+    },
+    "4": {
+      "id": 4,
+      "name": "Retention Basin",
+      "devices": [
+        {
+          "deviceUid": "21",
+          "deviceName": "Water Level",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Dragino LDDS75 distance sensor above the tank; the fill level is computed from the tank's dimensions",
+          "parameterValues": [
+            {
+              "id": 10,
+              "number": 72,
+              "string": null,
+              "visibility": 2,
+              "type": {
+                "id": 9,
+                "name": "percentage_full",
+                "label": "Percentage full",
+                "units": "%",
+                "threshold1": 0,
+                "threshold2": 100,
+                "type": "number",
+                "min": 0,
+                "max": 100,
+                "measurementsPerMinute": 1
+              }
+            }
+          ],
+          "capabilities": [],
+          "type": {
+            "id": 4,
+            "name": "Distance Sensor"
+          }
+        },
+        {
+          "deviceUid": "22",
+          "deviceName": "LT22222",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Dragino LT-22222-L controller; relay 1 switches the pump",
+          "parameterValues": [
+            {
+              "id": 11,
+              "number": null,
+              "string": "open",
+              "visibility": 2,
+              "type": {
+                "id": 10,
+                "name": "relay1",
+                "label": "Relay 1",
+                "units": "",
+                "threshold1": 0,
+                "threshold2": 0,
+                "type": "string",
+                "min": 0,
+                "max": 0,
+                "measurementsPerMinute": 1
+              }
+            }
+          ],
+          "capabilities": [
+            {
+              "id": 1,
+              "name": "setRelay1",
+              "type": "relay",
+              "parameters": [
+                {
+                  "type": "string",
+                  "value": "close"
+                }
+              ]
+            }
+          ],
+          "type": {
+            "id": 5,
+            "name": "Relay Controller"
+          }
+        }
+      ]
     }
   },
   "programsOfGroup": {
@@ -343,7 +457,60 @@
       }
     ],
     "2": [],
-    "3": []
+    "3": [],
+    "4": [
+      {
+        "id": 3,
+        "name": "Retention",
+        "version": "v1",
+        "data": {
+          "block": [
+            {
+              "name": "fork",
+              "condition": "",
+              "block": [
+                {
+                  "name": "if",
+                  "condition": "21.percentage_full > 50",
+                  "block": [
+                    {
+                      "name": "if",
+                      "condition": "22.relay1 === 'open'",
+                      "block": [
+                        {
+                          "name": "22.1",
+                          "params": [
+                            "close"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "else",
+                  "condition": "",
+                  "block": [
+                    {
+                      "name": "if",
+                      "condition": "22.relay1 === 'close'",
+                      "block": [
+                        {
+                          "name": "22.1",
+                          "params": [
+                            "open"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
   },
   "metaLanguages": {
     "v1": {

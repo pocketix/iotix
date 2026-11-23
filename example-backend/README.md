@@ -111,4 +111,8 @@ Parameter values come from the snapshot (`number` or `string` by the parameter's
 Data
 ----
 
-`snapshot.json` holds three groups (only Living Room has devices: a smart plug, a power strip and a water retention tank), its two programs and meta-language `v1`. It is the data of the former demo backend. Its programs referred to devices by names that matched no id (`Water Level`, `PowerStrip.1`), so they were corrected to the ids above, keeping their logic. The same file is bundled in both editor demos.
+`snapshot.json` holds four groups, their programs and meta-language `v1`. The same file is bundled in both editor demos.
+
+- **Living Room** (a smart plug, a power strip and a water retention tank) and its two programs are the data of the former demo backend. Its programs referred to devices by names that matched no id (`Water Level`, `PowerStrip.1`), so they were corrected to the ids above, keeping their logic.
+- **Retention Basin** holds the paper's illustrative example: a level sensor (`21`, modelled on a Dragino LDDS75, `percentage_full` = 72) and a relay controller (`22`, modelled on a Dragino LT-22222-L, `relay1` = `"open"`, capability `1` = `setRelay1`). Its program **Retention** is the paper's Listing 4: close relay 1 (pump on) while the tank is more than half full, open it otherwise, and only when the relay is in the wrong state. With the snapshot's values, Evaluate returns `[{"name": "22.1", "params": ["close"]}]`, which `npm test` checks. The same program, with every combination of level and relay state, is in [iotix-shared-tests](https://github.com/pocketix/iotix-shared-tests) (`fixtures/evaluation/retention.json`), which the interpreter's and both editors' test suites run.
+- **Bedroom** and **Kitchen** have no devices.

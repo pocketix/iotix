@@ -42,6 +42,17 @@ test("evaluates the snapshot programs into commands named by device uid", async 
     assert.deepStrictEqual(await (await run(second.data)).json(), daytime ? [{name: "1.3", params: ["false"]}] : []);
 });
 
+test("evaluates the retention program of the paper (Listing 4) into its expected command", async () => {
+    const [retention] = snapshot.programsOfGroup["4"];
+    const response = await run(retention.data);
+
+    // The tank is 72 % full and relay 1 is open, so the program closes the
+    // relay to start the pump. iotix-shared-tests runs the same program for
+    // every combination of level and relay state (fixtures/evaluation/retention.json).
+    assert.strictEqual(response.status, 200);
+    assert.deepStrictEqual(await response.json(), [{name: "22.1", params: ["close"]}]);
+});
+
 test("maps non-numeric device uids in conditions and commands", async () => {
     const response = await run({
         block: [{name: "if", condition: "device_uid_1.Power === 50", block: [{name: "device_uid_1.2", params: ["x"]}]}]
