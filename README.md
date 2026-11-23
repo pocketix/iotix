@@ -44,6 +44,30 @@ scripts/build-full-zip.sh v3.0.0
 
 The v3.0.0 archive is on Zenodo as [10.5281/zenodo.23424338](https://doi.org/10.5281/zenodo.23424338).
 
+### Requirements
+
+*   Node.js 22.12 or newer (`^22.12.0 || >=24.0.0`) with npm. The editors' toolchains (Angular 20, Vite 8, Cypress 16) need it; the interpreter alone runs on Node.js 20.19 or newer. Every repository declares its range in `package.json` (`engines`).
+*   Google Chrome, for the editors' Cypress tests.
+*   Every repository commits its `package-lock.json`; install with `npm ci` to get exactly the locked versions.
+
+### Reproducing the tests
+
+`scripts/reproduce.sh` installs, builds and tests every component at the commits this repository pins, and prints the versions it ran with and a pass/fail summary. It is what this repository's CI runs on every push and tag.
+
+```bash
+scripts/reproduce.sh                              # everything
+scripts/reproduce.sh iotix-node example-backend   # only the interpreter and the example host (no Chrome needed)
+```
+
+| Component         | What runs                                                                                     |
+|-------------------|-----------------------------------------------------------------------------------------------|
+| `iotix-node`      | Mocha unit tests and the shared evaluation fixtures, with c8 coverage (`npm run coverage`)   |
+| `example-backend` | Endpoint and evaluation tests, including the paper's retention example (Listing 4)           |
+| `iotix-react`     | Cypress component tests, a type-check of the specs, the library's coverage under the component tests (istanbul), Cypress E2E tests against the demo |
+| `iotixng`         | The same as `iotix-react`                                                                     |
+
+The evaluation fixtures in [iotix-shared-tests](https://github.com/pocketix/iotix-shared-tests) (`fixtures/evaluation/`, a submodule of the interpreter and both editors) tie the components together: each is a program with input values and the commands, parameter writes or error the interpreter must produce, invalid programs included. The interpreter's suite runs every case, and both editors must load and save every program unchanged.
+
 IoTiX Editor (React & Angular)
 -------------------------------
 
@@ -91,7 +115,11 @@ const { commands, toUpdate } = await runner.run();
 
 ### Testing
 
-`npm run test`
+```bash
+cd iotix-node
+npm ci
+npm test            # or npm run coverage
+```
 
 Example Backend
 ---------------
