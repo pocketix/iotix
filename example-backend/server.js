@@ -6,7 +6,7 @@
 // every evaluation is a dry run against the snapshot's parameter values.
 //
 // Uses only Node's standard library and the iotix-node submodule next to this
-// folder (run `npm run setup` once to build it).
+// folder (run `npm run setup` once to build it). The tests use Mocha.
 
 const http = require("http");
 const path = require("path");

@@ -1,4 +1,3 @@
-const {test, before, after} = require("node:test");
 const assert = require("node:assert");
 const {server} = require("../server");
 const snapshot = require("../snapshot.json");
@@ -19,7 +18,7 @@ const run = (program) => fetch(`${base}/programs/v1/run`, {
     body: JSON.stringify(program)
 });
 
-test("serves groups, programs and meta-languages from the snapshot", async () => {
+it("serves groups, programs and meta-languages from the snapshot", async () => {
     assert.deepStrictEqual(await (await get("/groups")).json(), snapshot.groups);
     assert.deepStrictEqual(await (await get("/groups/1")).json(), snapshot.groupsById["1"]);
     assert.deepStrictEqual(await (await get("/programs/ofGroup/1")).json(), snapshot.programsOfGroup["1"]);
@@ -29,7 +28,7 @@ test("serves groups, programs and meta-languages from the snapshot", async () =>
     assert.strictEqual((await get("/programs/meta/v9")).status, 404);
 });
 
-test("evaluates the snapshot programs into commands named by device uid", async () => {
+it("evaluates the snapshot programs into commands named by device uid", async () => {
     const [first, second] = snapshot.programsOfGroup["1"];
 
     assert.deepStrictEqual(await (await run(first.data)).json(), [{name: "1.3", params: ["false"]}]);
@@ -42,7 +41,7 @@ test("evaluates the snapshot programs into commands named by device uid", async 
     assert.deepStrictEqual(await (await run(second.data)).json(), daytime ? [{name: "1.3", params: ["false"]}] : []);
 });
 
-test("evaluates the retention program of the paper (Listing 4) into its expected command", async () => {
+it("evaluates the retention program of the paper (Figure 4) into its expected command", async () => {
     const [retention] = snapshot.programsOfGroup["4"];
     const response = await run(retention.data);
 
@@ -53,7 +52,22 @@ test("evaluates the retention program of the paper (Listing 4) into its expected
     assert.deepStrictEqual(await response.json(), [{name: "22.1", params: ["close"]}]);
 });
 
-test("maps non-numeric device uids in conditions and commands", async () => {
+it("evaluates the irrigation program, which uses meta-language v2, into its expected command", async () => {
+    const [, irrigation] = snapshot.programsOfGroup["4"];
+
+    assert.deepStrictEqual(await (await get("/programs/meta/v2")).json(), snapshot.metaLanguages.v2);
+
+    // The tank is 72 % full (neither overflowing nor nearly empty) and the garden
+    // has not been watered (cycles = 0), so the While gives one valve pulse and its
+    // Write ends the loop. iotix-shared-tests runs the same program for every
+    // branch (fixtures/evaluation/irrigation.json).
+    const response = await run(irrigation.data);
+
+    assert.strictEqual(response.status, 200);
+    assert.deepStrictEqual(await response.json(), [{name: "23.1", params: ["pulse"]}]);
+});
+
+it("maps non-numeric device uids in conditions and commands", async () => {
     const response = await run({
         block: [{name: "if", condition: "device_uid_1.Power === 50", block: [{name: "device_uid_1.2", params: ["x"]}]}]
     });
@@ -61,19 +75,19 @@ test("maps non-numeric device uids in conditions and commands", async () => {
     assert.deepStrictEqual(await response.json(), [{name: "device_uid_1.2", params: ["x"]}]);
 });
 
-test("rejects names that are not device ids", async () => {
+it("rejects names that are not device ids", async () => {
     const response = await run({block: [{name: "if", condition: "PowerStrip.Socket 1 === 1", block: []}]});
 
     assert.strictEqual(response.status, 400);
     assert.match((await response.json()).message, /Unknown device parameter or capability "PowerStrip.Socket"/);
 });
 
-test("rejects malformed programs", async () => {
+it("rejects malformed programs", async () => {
     assert.strictEqual((await run({nothing: true})).status, 400);
     assert.strictEqual((await fetch(`${base}/programs/v1/run`, {method: "POST", body: "{"})).status, 400);
 });
 
-test("allows cross-origin requests", async () => {
+it("allows cross-origin requests", async () => {
     const response = await fetch(`${base}/programs/v1/run`, {method: "OPTIONS"});
 
     assert.strictEqual(response.status, 204);

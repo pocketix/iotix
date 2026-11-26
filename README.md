@@ -62,7 +62,7 @@ scripts/reproduce.sh iotix-node example-backend   # only the interpreter and the
 | Component         | What runs                                                                                     |
 |-------------------|-----------------------------------------------------------------------------------------------|
 | `iotix-node`      | Mocha unit tests and the shared evaluation fixtures, with c8 coverage (`npm run coverage`)   |
-| `example-backend` | Endpoint and evaluation tests, including the paper's retention example (Listing 4)           |
+| `example-backend` | Endpoint and evaluation tests, including the paper's retention example (Figure 4)            |
 | `iotix-react`     | Cypress component tests, a type-check of the specs, the library's coverage under the component tests (istanbul), Cypress E2E tests against the demo |
 | `iotixng`         | The same as `iotix-react`                                                                     |
 

@@ -70,7 +70,8 @@ for component in "${components[@]}"; do
             ;;
         example-backend)
             [[ -d "$root/iotix-node/dist" ]] || step "iotix-node: install and build" in_dir iotix-node npm ci
-            step "example-backend: tests (incl. the paper's Listing 4)" in_dir example-backend npm test
+            step "example-backend: install" in_dir example-backend npm ci
+            step "example-backend: tests (incl. the paper's retention example, Figure 4)" in_dir example-backend npm test
             ;;
         iotix-react)
             step "iotix-react: install" in_dir iotix-react npm run install:all

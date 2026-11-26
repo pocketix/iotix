@@ -5,7 +5,7 @@ A small backend for the editor demos ([iotix-react](https://github.com/pocketix/
 
 The public demos on GitHub Pages run without a backend: they read the same data from a bundled snapshot and have no Evaluate button. Build a demo with a backend URL to get both.
 
-It uses only Node's standard library and the `iotix-node` submodule of this repository. Its data is `snapshot.json`, and nothing is ever written back: every evaluation is a dry run against the snapshot's parameter values.
+It uses only Node's standard library and the `iotix-node` submodule of this repository (its tests use Mocha). Its data is `snapshot.json`, and nothing is ever written back: every evaluation is a dry run against the snapshot's parameter values.
 
 Running it
 ----------
@@ -14,7 +14,7 @@ Requires Node.js 20 or newer and the submodules (`git clone --recurse-submodules
 
 ```bash
 cd example-backend
-npm run setup   # installs and builds ../iotix-node, needed once
+npm run setup   # installs Mocha and installs and builds ../iotix-node, needed once
 npm start       # http://localhost:3000, or set PORT
 npm test        # endpoint and evaluation tests
 ```
@@ -111,8 +111,9 @@ Parameter values come from the snapshot (`number` or `string` by the parameter's
 Data
 ----
 
-`snapshot.json` holds four groups, their programs and meta-language `v1`. The same file is bundled in both editor demos.
+`snapshot.json` holds four groups, their programs and meta-languages `v1` (Fork, If, Else) and `v2` (adds Else if, Switch, Case, Default, While and Write). The same file is bundled in both editor demos.
 
 - **Living Room** (a smart plug, a power strip and a water retention tank) and its two programs are the data of the former demo backend. Its programs referred to devices by names that matched no id (`Water Level`, `PowerStrip.1`), so they were corrected to the ids above, keeping their logic.
-- **Retention Basin** holds the paper's illustrative example: a level sensor (`21`, modelled on a Dragino LDDS75, `percentage_full` = 72) and a relay controller (`22`, modelled on a Dragino LT-22222-L, `relay1` = `"open"`, capability `1` = `setRelay1`). Its program **Retention** is the paper's Listing 4: close relay 1 (pump on) while the tank is more than half full, open it otherwise, and only when the relay is in the wrong state. With the snapshot's values, Evaluate returns `[{"name": "22.1", "params": ["close"]}]`, which `npm test` checks. The same program, with every combination of level and relay state, is in [iotix-shared-tests](https://github.com/pocketix/iotix-shared-tests) (`fixtures/evaluation/retention.json`), which the interpreter's and both editors' test suites run.
+- **Retention Basin** holds the paper's illustrative example: a level sensor (`21`, modelled on a Dragino LDDS75, `lvl_measurement_percentage_full` = 72) and a relay controller (`22`, modelled on a Dragino LT-22222-L, `relay1` = `"open"`, capability `1` = `setRelay1`). Its program **Retention** is the one in the paper's Figure 4: close relay 1 (pump on) while the tank is more than half full, open it otherwise, and only when the relay is in the wrong state. With the snapshot's values, Evaluate returns `[{"name": "22.1", "params": ["close"]}]`, which `npm test` checks. The same program, with every combination of level and relay state, is in [iotix-shared-tests](https://github.com/pocketix/iotix-shared-tests) (`fixtures/evaluation/retention.json`), which the interpreter's and both editors' test suites run.
+  The group also has a garden valve controller (`23`, `rain_mm` = 0, `cycles` = 0, capability `1` = `setValve`) and a second program, **Irrigation** (meta-language `v2`), which uses every statement the interpreter supports: it pumps overflow to the garden unless it rained, stops the pump when the tank is nearly empty, and otherwise gives the garden one watering pulse. With the snapshot's values, Evaluate returns `[{"name": "23.1", "params": ["pulse"]}]`, which `npm test` checks; every branch is covered by `fixtures/evaluation/irrigation.json` in iotix-shared-tests.
 - **Bedroom** and **Kitchen** have no devices.
