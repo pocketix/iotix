@@ -121,12 +121,20 @@ const referenceManagerAndCommander = {
         });
     },
 
-    // Dry run: commands are only returned to the caller, and parameter
-    // changes made by write statements are not stored.
+    // Dry run: commands are only returned to the caller.
     async sendCommands() {
     },
 
-    async store() {
+    // The interpreter passes store() the same dry flag as sendCommands(). A dry
+    // run's write results are not stored. snapshot.json is read-only, so a real
+    // run, which runProgram never starts, is refused rather than silently
+    // losing its writes.
+    async store(references, dry) {
+        if (dry) {
+            return;
+        }
+
+        throw new Error("The example backend only evaluates dry runs, so there is nowhere to store parameter values.");
     }
 };
 
