@@ -1,5 +1,5 @@
 const assert = require("node:assert");
-const {server} = require("../server");
+const {server, config, runProgram, createHost} = require("../server");
 const snapshot = require("../snapshot.json");
 
 let base;
@@ -85,6 +85,71 @@ it("rejects names that are not device ids", async () => {
 it("rejects malformed programs", async () => {
     assert.strictEqual((await run({nothing: true})).status, 400);
     assert.strictEqual((await fetch(`${base}/programs/v1/run`, {method: "POST", body: "{"})).status, 400);
+});
+
+it("refuses a command the allowlist does not allow, in the sendCommands phase, and stores nothing", async () => {
+    const [retention] = snapshot.programsOfGroup["4"];
+    const host = (allowlist) => {
+        const result = createHost({allowlist});
+        const store = result.store;
+
+        result.stored = 0;
+        result.store = async (...args) => {
+            result.stored++;
+            return store(...args);
+        };
+
+        return result;
+    };
+
+    // Control: with relay 1 of device 22 allowed, the run completes and store() is called.
+    const allowed = host({"22": [1]});
+
+    assert.deepStrictEqual(await runProgram(retention.data, allowed), [{name: "22.1", params: ["close"]}]);
+    assert.strictEqual(allowed.stored, 1);
+
+    const refused = host({"22": [], "23": [1]});
+
+    await assert.rejects(runProgram(retention.data, refused), {
+        status: 403,
+        message: 'ProgramRunner failed during "sendCommands": Not authorized to send 22.1'
+    });
+    assert.strictEqual(refused.stored, 0);
+});
+
+it("answers 403 for a command the configured allowlist does not allow", async () => {
+    const [retention] = snapshot.programsOfGroup["4"];
+    const allowlist = config.commandAllowlist;
+
+    config.commandAllowlist = {...allowlist, "22": []};
+
+    try {
+        const response = await run(retention.data);
+
+        assert.strictEqual(response.status, 403);
+        assert.match((await response.json()).message, /during "sendCommands": Not authorized to send 22\.1/);
+    } finally {
+        config.commandAllowlist = allowlist;
+    }
+});
+
+it("validates programs against the language built from the devices before running them", async () => {
+    const response = await run({
+        block: [{
+            name: "fork", condition: "", block: [
+                {name: "if", condition: "21.lvl_measurement_percentage_full > 50", block: [{name: "22.1", params: ["close", "now"]}]},
+                {name: "while", condition: "23.cycles < 3", block: [{name: "23.1", params: ["pulse"]}]}
+            ]
+        }]
+    });
+
+    assert.strictEqual(response.status, 400);
+
+    const {message} = await response.json();
+
+    assert.match(message, /^ProgramRunner failed during "validate": /);
+    assert.match(message, /block\[0\]\.block\[0\]\.block\[0\] "\d+\.1\.setRelay1": \[arity\] takes 1 parameter\(s\) \(p1\), got 2/);
+    assert.match(message, /block\[0\]\.block\[1\] "while": \[parent\] must not be inside "fork"/);
 });
 
 it("allows cross-origin requests", async () => {

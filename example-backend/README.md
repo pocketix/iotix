@@ -16,7 +16,7 @@ Requires Node.js 20 or newer and the submodules (`git clone --recurse-submodules
 cd example-backend
 npm run setup   # installs Mocha and installs and builds ../iotix-node, needed once
 npm start       # http://localhost:3000, or set PORT
-npm test        # endpoint and evaluation tests
+npm test        # endpoint, evaluation, validation and authorization tests
 ```
 
 Then build or start a demo with the backend's URL:
@@ -43,7 +43,7 @@ The backend sends `Access-Control-Allow-Origin: *`, so a demo served from anothe
 API
 ---
 
-All responses are JSON. Errors are `{"message": "..."}` with status 400 (bad program or unknown name) or 404 (unknown group or version).
+All responses are JSON. Errors are `{"message": "..."}` with status 400 (bad program or unknown name), 403 (a command the allowlist does not allow) or 404 (unknown group or version).
 
 | Method | Path                       | Returns                                                        |
 |--------|----------------------------|----------------------------------------------------------------|
@@ -105,6 +105,12 @@ and returns the commands it triggers, with the same ids:
 The demo shows them as `Triggered capability PowerStrip.Switch state with parameters ["false"]`.
 
 The interpreter needs a numeric device id and commands named `<deviceId>.<commandId>.<commandValue>`, while device uids need not be numeric (`device_uid_1`). As the system embedding the interpreter, this backend maps between the two. It numbers the devices, rewrites `1.socket_1` to `<number>.socket_1` and `1.3` to `<number>.3.Switch_state`, runs the program, and maps the resulting commands back to uids. A name that is not an id of a known device, for example a readable name sent before any group was selected, is rejected with 400 and a message saying so.
+
+### Validation and authorization
+
+Before a program runs, the interpreter validates it against the language built from the snapshot. That language is meta-language `v2` (`metaLanguage` in `config.json`). As in the demos, it gets one variable per device parameter, typed by the parameter's type, and one command per capability, with one parameter per entry in the capability's `parameters`. A parameter without a type is taken as a string. The language is built from the devices on every run, so a device that changes is checked as it is now. A program that breaks it is rejected with 400, and the message gives every violation with its rule and place in the program, e.g. `block[0].block[1] "while": [parent] must not be inside "fork"`. The names are those after the mapping above.
+
+While a program runs, the commander checks each command against `commandAllowlist` in `config.json`, which maps a device uid to the capability ids that may be sent to it. If any command is not allowed, none is sent and nothing is stored, and the backend answers 403 with `ProgramRunner failed during "sendCommands": Not authorized to send 22.1`. The demos have no users, so there is one allowlist for everybody. A real host would pick it by the user and the program. The shipped allowlist allows every capability in the snapshot.
 
 Parameter values come from the snapshot (`number` or `string` by the parameter's type). Conditions can also use the interpreter's date functions `hours(now)`, `minutes(now)`, `day(now)`, `month(now)` and `year(now)`, evaluated on the backend's clock. A `write` statement changes the value for the rest of that run only, and stores it exactly as typed, as a string.
 
