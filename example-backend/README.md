@@ -10,7 +10,7 @@ It uses only Node's standard library and the `iotix-node` submodule of this repo
 Running it
 ----------
 
-Requires Node.js 20 or newer and the submodules (`git clone --recurse-submodules`, or `git submodule update --init` in an existing clone).
+Requires Node.js 20.19 or newer and the submodules (`git clone --recurse-submodules`, or `git submodule update --init` in an existing clone).
 
 ```bash
 cd example-backend

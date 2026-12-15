@@ -28,6 +28,12 @@ git clone --recurse-submodules https://github.com/pocketix/iotix.git
 cd iotix
 ```
 
+To reproduce a release, clone its tag. The tag fixes the commit of every component (the submodules), and the repository's CI run of the tag is that release's test result:
+
+```bash
+git clone --branch <tag> --recurse-submodules https://github.com/pocketix/iotix.git
+```
+
 If you already cloned without `--recurse-submodules`:
 
 ```bash
