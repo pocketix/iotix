@@ -45,10 +45,10 @@ git submodule update --init --recursive
 GitHub's source zip of a release leaves the submodule folders empty. `scripts/build-full-zip.sh [tag]` builds `iotix-<tag>-full.zip` with every submodule included, from a fresh clone of the tag:
 
 ```bash
-scripts/build-full-zip.sh v3.0.0
+scripts/build-full-zip.sh v3.1.0
 ```
 
-The v3.0.0 archive is on Zenodo as [10.5281/zenodo.23424338](https://doi.org/10.5281/zenodo.23424338).
+The v3.1.0 archive is on Zenodo as [10.5281/zenodo.25283484](https://doi.org/10.5281/zenodo.25283484), the v3.0.0 archive as [10.5281/zenodo.23424338](https://doi.org/10.5281/zenodo.23424338).
 
 ### Requirements
 
