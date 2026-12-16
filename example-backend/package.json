@@ -5,11 +5,14 @@
   "description": "Example backend for the IoTiX editor demos, evaluating programs with iotix-node",
   "license": "MIT",
   "scripts": {
-    "setup": "npm --prefix ../iotix-node ci",
+    "setup": "npm ci && npm --prefix ../iotix-node ci",
     "start": "node server.js",
-    "test": "node --test"
+    "test": "mocha"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "mocha": "=9.2.2"
   }
 }

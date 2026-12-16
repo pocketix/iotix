@@ -35,10 +35,13 @@ authors:
     email: smrz@fit.vut.cz
     orcid: "https://orcid.org/0000-0002-5638-1362"
     affiliation: "Faculty of Information Technology, Brno University of Technology"
-version: 3.0.0
-date-released: 2026-10-16
-doi: 10.5281/zenodo.23424338
+version: 3.1.0
+date-released: 2026-12-16
+doi: 10.5281/zenodo.25283484
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25283484
+    description: "Version 3.1.0, archived with all submodules"
   - type: doi
     value: 10.5281/zenodo.23424338
     description: "Version 3.0.0, archived with all submodules"

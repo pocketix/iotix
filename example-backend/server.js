@@ -4,9 +4,12 @@
 // panel reads, and evaluates programs with the iotix-node interpreter for the
 // demos' Evaluate button. Data comes from snapshot.json and is never changed:
 // every evaluation is a dry run against the snapshot's parameter values.
+// Before a run, the interpreter validates the program against the language
+// built from the snapshot's devices. During it, the commander refuses the
+// commands config.json does not allow.
 //
 // Uses only Node's standard library and the iotix-node submodule next to this
-// folder (run `npm run setup` once to build it).
+// folder (run `npm run setup` once to build it). The tests use Mocha.
 
 const http = require("http");
 const path = require("path");
@@ -22,6 +25,7 @@ if (!fs.existsSync(interpreterPath)) {
 const {ProgramRunner, ProgramRunnerError, ReferencedValue, ValueType} = require(interpreterPath);
 
 const snapshot = JSON.parse(fs.readFileSync(path.join(__dirname, "snapshot.json"), "utf8"));
+const config = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8"));
 
 // The demos name things by the device's uid, which need not be numeric
 // ("device_uid_1"): parameters as `<deviceUid>.<parameter name>` and
@@ -63,6 +67,9 @@ function toInterpreterReferences(text) {
     });
 }
 
+// The third segment is a label for the command; this example uses the capability name.
+const commandName = (device, capability) => `${device.numericId}.${capability.id}.${capability.name.replace(/\W/g, "_")}`;
+
 function toInterpreterCommandName(name) {
     const separator = name.lastIndexOf(".");
     const device = deviceByUid.get(name.slice(0, separator));
@@ -72,8 +79,48 @@ function toInterpreterCommandName(name) {
         throw unknownName(name);
     }
 
-    // The third segment is a label for the command; this example uses the capability name.
-    return `${device.numericId}.${capability.id}.${capability.name.replace(/\W/g, "_")}`;
+    return commandName(device, capability);
+}
+
+// The language the interpreter validates programs against: the meta-language
+// the demos edit with (config.metaLanguage) plus, as the demos add them, one
+// variable per device parameter and one command per capability, here named
+// by the interpreter's ids. A capability's parameters give the command's
+// parameters; one without a type is taken as a string. Built from the current
+// devices on every run, so a program saved before a device changed is checked
+// against the device as it is now.
+function currentLanguage() {
+    const metaLanguage = snapshot.metaLanguages[config.metaLanguage];
+    const statements = {...metaLanguage.statements};
+
+    for (const device of devices) {
+        for (const capability of device.capabilities || []) {
+            const name = commandName(device, capability);
+
+            statements[name] = {
+                name,
+                component: "cmd",
+                avoidParents: ["fork", "switch"],
+                extensions: {
+                    params: {
+                        type: "structure",
+                        defs: (capability.parameters || []).map((parameter, index) => ({
+                            name: `p${index + 1}`,
+                            type: parameter.type ?? "string"
+                        }))
+                    }
+                }
+            };
+        }
+    }
+
+    const variables = devices.flatMap(device => (device.parameterValues || []).map(parameter => ({
+        id: `${device.numericId}.${parameter.type.name}`,
+        label: `${device.deviceName}.${parameter.type.label}`,
+        type: parameter.type.type
+    })));
+
+    return {...metaLanguage, variables, statements};
 }
 
 function toInterpreterProgram(program) {
@@ -105,7 +152,25 @@ function toInterpreterProgram(program) {
 class SnapshotValue extends ReferencedValue {
 }
 
-const referenceManagerAndCommander = {
+// Thrown by the commander for a command the configuration does not allow. The
+// interpreter reports it as a ProgramRunnerError in the "sendCommands" phase
+// and stores nothing.
+class UnauthorizedCommandError extends Error {
+    constructor(commands) {
+        super(`Not authorized to send ${commands.map(command =>
+            `${deviceByNumericId.get(command.deviceId).deviceUid}.${command.commandId}`).join(", ")}`);
+        this.name = "UnauthorizedCommandError";
+        this.commands = commands;
+    }
+}
+
+// The demos have no users, so authorization is one allowlist for everybody:
+// device uid -> the capability ids that may be sent to it. A real host would
+// choose the allowlist by the user and the program it runs.
+const isAllowed = (allowlist, command) =>
+    (allowlist[deviceByNumericId.get(command.deviceId).deviceUid] || []).includes(command.commandId);
+
+const createHost = ({allowlist = config.commandAllowlist} = {}) => ({
     async load(references) {
         return references.map(({deviceId, parameterName}) => {
             const parameter = deviceByNumericId.get(deviceId).parameterValues
@@ -121,19 +186,36 @@ const referenceManagerAndCommander = {
         });
     },
 
-    // Dry run: commands are only returned to the caller, and parameter
-    // changes made by write statements are not stored.
-    async sendCommands() {
+    // Checks every command before any is sent, so a run with one refused
+    // command sends none. A dry run is checked too: it shows what a real run
+    // would do. The backend only runs dry, so allowed commands are only
+    // returned to the caller.
+    async sendCommands(dry, commands) {
+        const refused = commands.filter(command => !isAllowed(allowlist, command));
+
+        if (refused.length > 0) {
+            throw new UnauthorizedCommandError(refused);
+        }
     },
 
-    async store() {
-    }
-};
+    // The interpreter passes store() the same dry flag as sendCommands(). A dry
+    // run's write results are not stored. snapshot.json is read-only, so a real
+    // run, which runProgram never starts, is refused rather than silently
+    // losing its writes.
+    async store(references, dry) {
+        if (dry) {
+            return;
+        }
 
-async function runProgram(program) {
+        throw new Error("The example backend only evaluates dry runs, so there is nowhere to store parameter values.");
+    }
+});
+
+async function runProgram(program, host = createHost()) {
     const runner = new ProgramRunner()
-        .setCommander(referenceManagerAndCommander)
-        .setReferenceManager(referenceManagerAndCommander);
+        .setCommander(host)
+        .setReferenceManager(host)
+        .setLanguage(currentLanguage());
 
     try {
         runner.parseProgram(toInterpreterProgram(program));
@@ -145,6 +227,10 @@ async function runProgram(program) {
             params: command.params
         }));
     } catch (error) {
+        if (error instanceof ProgramRunnerError && error.cause instanceof UnauthorizedCommandError) {
+            throw new BackendError(403, error.message);
+        }
+
         if (error instanceof ProgramRunnerError) {
             throw new BackendError(400, error.message);
         }
@@ -225,4 +311,4 @@ if (require.main === module) {
     server.listen(port, () => console.log(`IoTiX example backend on http://localhost:${port}`));
 }
 
-module.exports = {server, runProgram};
+module.exports = {server, config, runProgram, createHost, currentLanguage, UnauthorizedCommandError};

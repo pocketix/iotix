@@ -1,0 +1,30 @@
+name: CI
+
+# Runs every component's tests at the commits this repository pins, so the run
+# for a release tag is that release's test result.
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      # The editors' Cypress runs pin --browser chrome.
+      - uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - run: scripts/reproduce.sh

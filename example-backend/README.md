@@ -5,18 +5,18 @@ A small backend for the editor demos ([iotix-react](https://github.com/pocketix/
 
 The public demos on GitHub Pages run without a backend: they read the same data from a bundled snapshot and have no Evaluate button. Build a demo with a backend URL to get both.
 
-It uses only Node's standard library and the `iotix-node` submodule of this repository. Its data is `snapshot.json`, and nothing is ever written back: every evaluation is a dry run against the snapshot's parameter values.
+It uses only Node's standard library and the `iotix-node` submodule of this repository (its tests use Mocha). Its data is `snapshot.json`, and nothing is ever written back: every evaluation is a dry run against the snapshot's parameter values.
 
 Running it
 ----------
 
-Requires Node.js 20 or newer and the submodules (`git clone --recurse-submodules`, or `git submodule update --init` in an existing clone).
+Requires Node.js 20.19 or newer and the submodules (`git clone --recurse-submodules`, or `git submodule update --init` in an existing clone).
 
 ```bash
 cd example-backend
-npm run setup   # installs and builds ../iotix-node, needed once
+npm run setup   # installs Mocha and installs and builds ../iotix-node, needed once
 npm start       # http://localhost:3000, or set PORT
-npm test        # endpoint and evaluation tests
+npm test        # endpoint, evaluation, validation and authorization tests
 ```
 
 Then build or start a demo with the backend's URL:
@@ -43,7 +43,7 @@ The backend sends `Access-Control-Allow-Origin: *`, so a demo served from anothe
 API
 ---
 
-All responses are JSON. Errors are `{"message": "..."}` with status 400 (bad program or unknown name) or 404 (unknown group or version).
+All responses are JSON. Errors are `{"message": "..."}` with status 400 (bad program or unknown name), 403 (a command the allowlist does not allow) or 404 (unknown group or version).
 
 | Method | Path                       | Returns                                                        |
 |--------|----------------------------|----------------------------------------------------------------|
@@ -106,9 +106,20 @@ The demo shows them as `Triggered capability PowerStrip.Switch state with parame
 
 The interpreter needs a numeric device id and commands named `<deviceId>.<commandId>.<commandValue>`, while device uids need not be numeric (`device_uid_1`). As the system embedding the interpreter, this backend maps between the two. It numbers the devices, rewrites `1.socket_1` to `<number>.socket_1` and `1.3` to `<number>.3.Switch_state`, runs the program, and maps the resulting commands back to uids. A name that is not an id of a known device, for example a readable name sent before any group was selected, is rejected with 400 and a message saying so.
 
+### Validation and authorization
+
+Before a program runs, the interpreter validates it against the language built from the snapshot. That language is meta-language `v2` (`metaLanguage` in `config.json`). As in the demos, it gets one variable per device parameter, typed by the parameter's type, and one command per capability, with one parameter per entry in the capability's `parameters`. A parameter without a type is taken as a string. The language is built from the devices on every run, so a device that changes is checked as it is now. A program that breaks it is rejected with 400, and the message gives every violation with its rule and place in the program, e.g. `block[0].block[1] "while": [parent] must not be inside "fork"`. The names are those after the mapping above.
+
+While a program runs, the commander checks each command against `commandAllowlist` in `config.json`, which maps a device uid to the capability ids that may be sent to it. If any command is not allowed, none is sent and nothing is stored, and the backend answers 403 with `ProgramRunner failed during "sendCommands": Not authorized to send 22.1`. The demos have no users, so there is one allowlist for everybody. A real host would pick it by the user and the program. The shipped allowlist allows every capability in the snapshot.
+
 Parameter values come from the snapshot (`number` or `string` by the parameter's type). Conditions can also use the interpreter's date functions `hours(now)`, `minutes(now)`, `day(now)`, `month(now)` and `year(now)`, evaluated on the backend's clock. A `write` statement changes the value for the rest of that run only, and stores it exactly as typed, as a string.
 
 Data
 ----
 
-`snapshot.json` holds three groups (only Living Room has devices: a smart plug, a power strip and a water retention tank), its two programs and meta-language `v1`. It is the data of the former demo backend. Its programs referred to devices by names that matched no id (`Water Level`, `PowerStrip.1`), so they were corrected to the ids above, keeping their logic. The same file is bundled in both editor demos.
+`snapshot.json` holds four groups, their programs and meta-languages `v1` (Fork, If, Else) and `v2` (adds Else if, Switch, Case, Default, While and Write). The same file is bundled in both editor demos.
+
+- **Living Room** (a smart plug, a power strip and a water retention tank) and its two programs are the data of the former demo backend. Its programs referred to devices by names that matched no id (`Water Level`, `PowerStrip.1`), so they were corrected to the ids above, keeping their logic.
+- **Retention Basin** holds the paper's illustrative example: a level sensor (`21`, modelled on a Dragino LDDS75, `lvl_measurement_percentage_full` = 72) and a relay controller (`22`, modelled on a Dragino LT-22222-L, `relay1` = `"open"`, capability `1` = `setRelay1`). Its program **Retention** is the one in the paper's Figure 4: close relay 1 (pump on) while the tank is more than half full, open it otherwise, and only when the relay is in the wrong state. With the snapshot's values, Evaluate returns `[{"name": "22.1", "params": ["close"]}]`, which `npm test` checks. The same program, with every combination of level and relay state, is in [iotix-shared-tests](https://github.com/pocketix/iotix-shared-tests) (`fixtures/evaluation/retention.json`), which the interpreter's and both editors' test suites run.
+  The group also has a garden valve controller (`23`, `rain_mm` = 0, `cycles` = 0, capability `1` = `setValve`) and a second program, **Irrigation** (meta-language `v2`), which uses every statement the interpreter supports: it pumps overflow to the garden unless it rained, stops the pump when the tank is nearly empty, and otherwise gives the garden one watering pulse. With the snapshot's values, Evaluate returns `[{"name": "23.1", "params": ["pulse"]}]`, which `npm test` checks; every branch is covered by `fixtures/evaluation/irrigation.json` in iotix-shared-tests.
+- **Bedroom** and **Kitchen** have no devices.

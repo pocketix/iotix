@@ -45,6 +45,42 @@
       "id": 3,
       "name": "Kitchen",
       "devices": []
+    },
+    {
+      "id": 4,
+      "name": "Retention Basin",
+      "devices": [
+        {
+          "deviceUid": "21",
+          "deviceName": "Water Level",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Dragino LDDS75 distance sensor above the tank; the fill level is computed from the tank's dimensions"
+        },
+        {
+          "deviceUid": "22",
+          "deviceName": "LT22222",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Dragino LT-22222-L controller; relay 1 switches the pump"
+        },
+        {
+          "deviceUid": "23",
+          "deviceName": "Garden Valve",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Valve controller for the garden irrigation fed from the tank, with a rain gauge and a counter of watering cycles"
+        }
+      ]
     }
   ],
   "groupsById": {
@@ -245,6 +281,159 @@
       "id": 3,
       "name": "Kitchen",
       "devices": []
+    },
+    "4": {
+      "id": 4,
+      "name": "Retention Basin",
+      "devices": [
+        {
+          "deviceUid": "21",
+          "deviceName": "Water Level",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Dragino LDDS75 distance sensor above the tank; the fill level is computed from the tank's dimensions",
+          "parameterValues": [
+            {
+              "id": 10,
+              "number": 72,
+              "string": null,
+              "visibility": 2,
+              "type": {
+                "id": 9,
+                "name": "lvl_measurement_percentage_full",
+                "label": "lvl_measurement_percentage_full",
+                "units": "%",
+                "threshold1": 0,
+                "threshold2": 100,
+                "type": "number",
+                "min": 0,
+                "max": 100,
+                "measurementsPerMinute": 1
+              }
+            }
+          ],
+          "capabilities": [],
+          "type": {
+            "id": 4,
+            "name": "Distance Sensor"
+          }
+        },
+        {
+          "deviceUid": "22",
+          "deviceName": "LT22222",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Dragino LT-22222-L controller; relay 1 switches the pump",
+          "parameterValues": [
+            {
+              "id": 11,
+              "number": null,
+              "string": "open",
+              "visibility": 2,
+              "type": {
+                "id": 10,
+                "name": "relay1",
+                "label": "Relay 1",
+                "units": "",
+                "threshold1": 0,
+                "threshold2": 0,
+                "type": "string",
+                "min": 0,
+                "max": 0,
+                "measurementsPerMinute": 1
+              }
+            }
+          ],
+          "capabilities": [
+            {
+              "id": 1,
+              "name": "setRelay1",
+              "type": "relay",
+              "parameters": [
+                {
+                  "type": "string",
+                  "value": "close"
+                }
+              ]
+            }
+          ],
+          "type": {
+            "id": 5,
+            "name": "Relay Controller"
+          }
+        },
+        {
+          "deviceUid": "23",
+          "deviceName": "Garden Valve",
+          "image": "",
+          "latitude": 0,
+          "longitude": 0,
+          "lastSeenDate": "2024-03-15T20:49:47.640Z",
+          "registrationDate": "2024-03-15T20:49:47.640Z",
+          "description": "Valve controller for the garden irrigation fed from the tank, with a rain gauge and a counter of watering cycles",
+          "parameterValues": [
+            {
+              "id": 12,
+              "number": 0,
+              "string": null,
+              "visibility": 2,
+              "type": {
+                "id": 11,
+                "name": "rain_mm",
+                "label": "rain_mm",
+                "units": "mm",
+                "threshold1": 0,
+                "threshold2": 0,
+                "type": "number",
+                "min": 0,
+                "max": 100,
+                "measurementsPerMinute": 1
+              }
+            },
+            {
+              "id": 13,
+              "number": 0,
+              "string": null,
+              "visibility": 2,
+              "type": {
+                "id": 12,
+                "name": "cycles",
+                "label": "cycles",
+                "units": "",
+                "threshold1": 0,
+                "threshold2": 0,
+                "type": "number",
+                "min": 0,
+                "max": 10,
+                "measurementsPerMinute": 1
+              }
+            }
+          ],
+          "capabilities": [
+            {
+              "id": 1,
+              "name": "setValve",
+              "type": "valve",
+              "parameters": [
+                {
+                  "type": "string",
+                  "value": "open"
+                }
+              ]
+            }
+          ],
+          "type": {
+            "id": 6,
+            "name": "Valve Controller"
+          }
+        }
+      ]
     }
   },
   "programsOfGroup": {
@@ -343,7 +532,167 @@
       }
     ],
     "2": [],
-    "3": []
+    "3": [],
+    "4": [
+      {
+        "id": 3,
+        "name": "Retention",
+        "version": "v1",
+        "data": {
+          "block": [
+            {
+              "name": "fork",
+              "condition": "",
+              "block": [
+                {
+                  "name": "if",
+                  "condition": "21.lvl_measurement_percentage_full > 50",
+                  "block": [
+                    {
+                      "name": "if",
+                      "condition": "22.relay1 === 'open'",
+                      "block": [
+                        {
+                          "name": "22.1",
+                          "params": [
+                            "close"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "else",
+                  "condition": "",
+                  "block": [
+                    {
+                      "name": "if",
+                      "condition": "22.relay1 === 'close'",
+                      "block": [
+                        {
+                          "name": "22.1",
+                          "params": [
+                            "open"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "name": "Irrigation",
+        "version": "v2",
+        "data": {
+          "block": [
+            {
+              "name": "fork",
+              "condition": "",
+              "block": [
+                {
+                  "name": "if",
+                  "condition": "21.lvl_measurement_percentage_full >= 90",
+                  "block": [
+                    {
+                      "name": "22.1",
+                      "params": [
+                        "close"
+                      ]
+                    },
+                    {
+                      "name": "switch",
+                      "condition": "",
+                      "block": [
+                        {
+                          "name": "case",
+                          "condition": "23.rain_mm > 5",
+                          "block": [
+                            {
+                              "name": "23.1",
+                              "params": [
+                                "closed"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "default",
+                          "condition": "",
+                          "block": [
+                            {
+                              "name": "23.1",
+                              "params": [
+                                "open"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "elseif",
+                  "condition": "21.lvl_measurement_percentage_full < 15",
+                  "block": [
+                    {
+                      "name": "if",
+                      "condition": "22.relay1 === 'close'",
+                      "block": [
+                        {
+                          "name": "22.1",
+                          "params": [
+                            "open"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "write",
+                      "params": [
+                        "23.cycles",
+                        "0"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "else",
+                  "condition": "",
+                  "block": [
+                    {
+                      "name": "while",
+                      "condition": "23.cycles < 3",
+                      "block": [
+                        {
+                          "name": "23.1",
+                          "params": [
+                            "pulse"
+                          ]
+                        },
+                        {
+                          "name": "write",
+                          "params": [
+                            "23.cycles",
+                            "3"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
   },
   "metaLanguages": {
     "v1": {
@@ -410,6 +759,190 @@
           ],
           "extensions": {
             "enableCondition": false
+          }
+        }
+      },
+      "err": {
+        "icon": "pi-exclamation-triangle",
+        "color": "red",
+        "backgroundColor": "#F9F63D"
+      }
+    },
+    "v2": {
+      "variables": {},
+      "statements": {
+        "_": {
+          "name": "_",
+          "component": "compound",
+          "label": "_",
+          "icon": "pi-code",
+          "color": "black",
+          "levels": [
+            -1
+          ],
+          "backgroundColor": "#FFFFFF"
+        },
+        "fork": {
+          "name": "fork",
+          "component": "compound",
+          "label": "fork",
+          "icon": "pi-sitemap",
+          "color": "white",
+          "backgroundColor": "#9F8C3E",
+          "avoidParents": [
+            "fork",
+            "switch"
+          ],
+          "extensions": {
+            "enableCondition": false
+          }
+        },
+        "if": {
+          "name": "if",
+          "component": "compound",
+          "label": "if",
+          "icon": "pi-question-circle",
+          "color": "white",
+          "backgroundColor": "#BFB27C",
+          "avoidParents": [
+            "switch"
+          ],
+          "extensions": {
+            "enableCondition": true
+          }
+        },
+        "elseif": {
+          "name": "elseif",
+          "component": "compound",
+          "label": "else if",
+          "icon": "pi-question-circle",
+          "color": "white",
+          "backgroundColor": "#BFB27C",
+          "parents": [
+            "fork"
+          ],
+          "avoidParents": [
+            "switch"
+          ],
+          "avoidPositions": [
+            "first"
+          ],
+          "extensions": {
+            "enableCondition": true
+          }
+        },
+        "else": {
+          "name": "else",
+          "component": "compound",
+          "label": "else",
+          "icon": "pi-question-circle",
+          "color": "white",
+          "backgroundColor": "#BFB27C",
+          "parents": [
+            "fork"
+          ],
+          "avoidParents": [
+            "switch"
+          ],
+          "positions": [
+            "last"
+          ],
+          "avoidPositions": [
+            "first"
+          ],
+          "extensions": {
+            "enableCondition": false
+          }
+        },
+        "switch": {
+          "name": "switch",
+          "component": "compound",
+          "label": "switch",
+          "icon": "pi-list",
+          "color": "white",
+          "backgroundColor": "#8C7FB7",
+          "avoidParents": [
+            "fork",
+            "switch"
+          ],
+          "extensions": {
+            "enableCondition": false
+          }
+        },
+        "case": {
+          "name": "case",
+          "component": "compound",
+          "label": "case",
+          "icon": "pi-angle-right",
+          "color": "white",
+          "backgroundColor": "#B3A9D6",
+          "parents": [
+            "switch"
+          ],
+          "extensions": {
+            "enableCondition": true
+          }
+        },
+        "default": {
+          "name": "default",
+          "component": "compound",
+          "label": "default",
+          "icon": "pi-angle-double-right",
+          "color": "white",
+          "backgroundColor": "#B3A9D6",
+          "parents": [
+            "switch"
+          ],
+          "positions": [
+            "last"
+          ],
+          "avoidPositions": [
+            "first"
+          ],
+          "extensions": {
+            "enableCondition": false
+          }
+        },
+        "while": {
+          "name": "while",
+          "component": "compound",
+          "label": "while",
+          "icon": "pi-replay",
+          "color": "white",
+          "backgroundColor": "#7FA7B7",
+          "avoidParents": [
+            "fork",
+            "switch"
+          ],
+          "extensions": {
+            "enableCondition": true
+          }
+        },
+        "write": {
+          "name": "write",
+          "component": "cmd",
+          "label": "write",
+          "icon": "pi-pencil",
+          "color": "white",
+          "backgroundColor": "#7FB77E",
+          "avoidParents": [
+            "fork",
+            "switch"
+          ],
+          "extensions": {
+            "params": {
+              "type": "structure",
+              "defs": [
+                {
+                  "name": "reference",
+                  "type": "string"
+                },
+                {
+                  "name": "value",
+                  "type": "string"
+                }
+              ]
+            }
           }
         }
       },
